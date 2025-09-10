@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>form creation Dashboard</title>
+<style>
+  body {
+    font-family: "Segoe UI", sans-serif;
+    margin:0;
+    background: linear-gradient(135deg, #6a11cb, #2575fc);
+    color:#333;
+  }
+  .container {
+    max-width:900px;
+    margin:40px auto;
+    padding:25px;
+    background:white;
+    border-radius:12px;
+    box-shadow:0 4px 16px rgba(0,0,0,0.2);
+    animation: fadeIn 0.6s ease;
+  }
+  h2{text-align:center;color:#444;margin-bottom:20px;}
+  input, textarea, button {
+    width:100%;
+    padding:12px;
+    margin:8px 0;
+    border-radius:6px;
+    border:1px solid #ccc;
+    font-size:15px;
+  }
+  textarea { resize:vertical; min-height:80px; }
+  button {
+    background:#2575fc;
+    color:white;
+    border:none;
+    font-weight:600;
+    cursor:pointer;
+    transition:0.3s;
+  }
+  button:hover { background:#6a11cb; }
+  .logout { background:#e74c3c; }
+  .logout:hover{ background:#c0392b; }
+  .hidden { display:none; }
+  .switch-link { text-align:center; margin-top:10px; cursor:pointer; color:#2575fc; }
+  .switch-link:hover { text-decoration:underline; }
+  .form-box {
+    border:1px solid #ddd;
+    padding:15px;
+    margin-bottom:12px;
+    border-radius:8px;
+    background:#f8faff;
+  }
+  .details-box {
+    border:1px solid #ccc;
+    padding:15px;
+    margin:10px 0;
+    border-radius:8px;
+    background:#fffbe7;
+  }
+  ul { padding-left:20px; }
+  li { margin-bottom:6px; }
+
+  /* Nav Bar */
+  .navbar {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:12px 20px;
+    background:#2575fc;
+    color:white;
+    border-radius:10px 10px 0 0;
+  }
+  .navbar h3 { margin:0; font-size:20px; }
+  .navbar button {
+    width:auto;
+    margin:0 4px;
+    padding:8px 14px;
+    border-radius:20px;
+    background:white;
+    color:#2575fc;
+    font-weight:600;
+  }
+  .navbar button:hover { background:#6a11cb; color:white; }
+
+  /* Animation */
+  @keyframes fadeIn {
+    from {opacity:0; transform:translateY(10px);}
+    to {opacity:1; transform:translateY(0);}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== ROLE SELECTION PAGE ===== -->
+<div id="roleSelectionPage" class="container">
+  <h2>Welcome</h2>
+  <p style="text-align:center;">Choose your login type to continue</p>
+  <button onclick="showAdminLogin()">Admin Login</button>
+  <button onclick="showStudentLogin()">Student Login</button>
+</div>
+
+<!-- ===== LOGIN PAGE ===== -->
+<div id="loginPage" class="container hidden">
+  <h2 id="loginTitle">Login</h2>
+  <input type="text" id="username" placeholder="Username">
+  <input type="password" id="password" placeholder="Password">
+  <button onclick="login()">Login</button>
+  <div id="studentRegLink" class="switch-link hidden" onclick="showRegister()">New Student? Register here</div>
+</div>
+
+<!-- ===== REGISTER PAGE ===== -->
+<div id="registerPage" class="container hidden">
+  <h2>Student Registration</h2>
+  <input type="text" id="regName" placeholder="Full Name">
+  <input type="text" id="regUsername" placeholder="Username">
+  <input type="password" id="regPassword" placeholder="Password">
+  <input type="text" id="regPin" placeholder="PIN">
+  <button onclick="registerStudent()">Register</button>
+  <div class="switch-link" onclick="showStudentLogin()">Already registered? Login here</div>
+</div>
+
+<!-- ===== STUDENT DASHBOARD ===== -->
+<div id="studentDashboard" class="container hidden">
+  <div class="navbar">
+    <h3>Student Dashboard</h3>
+    <div>
+      <button onclick="showAnnouncements()">Announcements</button>
+      <button class="logout" onclick="logout()">Logout</button>
+    </div>
+  </div>
+  <div id="studentProfileSection" style="margin-top:20px;"></div>
+</div>
+
+<!-- ===== ANNOUNCEMENTS / FORM FILL ===== -->
+<div id="announcementsPage" class="container hidden">
+  <div class="navbar">
+    <h3>Announcements / Forms</h3>
+    <button onclick="backToStudent()">Back</button>
+  </div>
+  <div id="availableForms" style="margin-top:15px;"></div>
+</div>
+
+<!-- ===== ADMIN DASHBOARD ===== -->
+<div id="adminDashboard" class="container hidden">
+  <div class="navbar">
+    <h3>Admin Dashboard</h3>
+    <button class="logout" onclick="logout()">Logout</button>
+  </div>
+  <div style="margin-top:20px;">
+    <button onclick="showStudentRegistrations()">View Students</button>
+    <button onclick="showCreateForm()">Create Form</button>
+    <button onclick="showFormsPage()">View Forms</button>
+    <button onclick="showSubmittedForms()">View Submissions</button>
+  </div>
+</div>
+
+<!-- ===== ADMIN CREATE FORM ===== -->
+<div id="createFormPage" class="container hidden">
+  <div class="navbar">
+    <h3>Create / Edit Form</h3>
+    <button onclick="backToAdmin()">Back</button>
+  </div>
+  <form id="adminForm" style="margin-top:15px;">
+    <input type="text" name="FormTitle" placeholder="Form Title" required>
+    <textarea name="Description" placeholder="Description"></textarea>
+    <div id="dynamicFields"></div>
+    <button type="button" onclick="addField()">+ Add Field</button>
+    <button type="submit">Save Form</button>
+  </form>
+</div>
+
+<!-- ===== ADMIN VIEW FORMS ===== -->
+<div id="formsPage" class="container hidden">
+  <div class="navbar">
+    <h3>Created Forms</h3>
+    <button onclick="backToAdmin()">Back</button>
+  </div>
+  <div id="createdForms" style="margin-top:15px;"></div>
+</div>
+
+<!-- ===== ADMIN VIEW SUBMISSIONS ===== -->
+<div id="submittedFormsPage" class="container hidden">
+  <div class="navbar">
+    <h3>Submissions</h3>
+    <button onclick="backToAdmin()">Back</button>
+  </div>
+  <div id="submittedForms" style="margin-top:15px;"></div>
+  <div id="submissionDetails"></div>
+</div>
+
+<!-- ===== ADMIN STUDENT REGISTRATIONS ===== -->
+<div id="studentRegistrations" class="container hidden">
+  <div class="navbar">
+    <h3>Students</h3>
+    <button onclick="backToAdmin()">Back</button>
+  </div>
+  <p id="studentCount" style="margin-top:15px;"></p>
+  <div id="studentList"></div>
+  <div id="studentProfileDetails"></div>
+</div>
+
+<script>
+/* ==== (your JavaScript logic here — unchanged, same as your last version) ==== */
+const VALID_PIN = "12345";
+
+/* ===== UTILITY FUNCTIONS ===== */
+function hideAll() { document.querySelectorAll(".container").forEach(el => el.classList.add("hidden")); }
+function backToAdmin(){ hideAll(); document.getElementById("adminDashboard").classList.remove("hidden"); }
+function backToStudent(){ hideAll(); document.getElementById("studentDashboard").classList.remove("hidden"); renderStudentProfile(getCurrentStudent()); }
+function getCurrentStudent(){ 
+  let current = JSON.parse(localStorage.getItem("currentUser"));
+  let students = JSON.parse(localStorage.getItem("students")) || [];
+  return students.find(s => s.username === current.username);
+}
+
+/* ===== ROLE SELECTION FUNCTIONS ===== */
+function showAdminLogin() {
+  hideAll();
+  document.getElementById("loginPage").classList.remove("hidden");
+  document.getElementById("loginTitle").innerText = "Admin Login";
+  document.getElementById("studentRegLink").classList.add("hidden");
+  loginPageRole = "admin";
+}
+function showStudentLogin() {
+  hideAll();
+  document.getElementById("loginPage").classList.remove("hidden");
+  document.getElementById("loginTitle").innerText = "Student Login";
+  document.getElementById("studentRegLink").classList.remove("hidden");
+  loginPageRole = "student";
+}
+
+/* ===== STUDENT REGISTRATION & LOGIN ===== */
+function showRegister(){
+  hideAll(); 
+  document.getElementById("registerPage").classList.remove("hidden");
+}
+
+function registerStudent(){
+  const name = document.getElementById("regName").value;
+  const username = document.getElementById("regUsername").value;
+  const password = document.getElementById("regPassword").value;
+  const pin = document.getElementById("regPin").value;
+  if(!name||!username||!password||!pin){ alert("Fill all fields!"); return; }
+  if(pin !== VALID_PIN){ alert("Invalid PIN!"); return; }
+  let students = JSON.parse(localStorage.getItem("students")) || [];
+  if(students.find(s=>s.username===username)){ alert("Username exists!"); return; }
+  students.push({name, username, password, profile:null});
+  localStorage.setItem("students", JSON.stringify(students));
+  alert("Registration successful!"); showStudentLogin();
+}
+
+function login(){
+  const username = document.getElementById("username").value;
+  const password = document.getElementById("password").value;
+  const role = loginPageRole;
+  if(role === "admin"){
+    if(username==="admin" && password==="admin123"){ hideAll(); document.getElementById("adminDashboard").classList.remove("hidden"); }
+    else alert("Invalid admin credentials!");
+  } else {
+    let students = JSON.parse(localStorage.getItem("students")) || [];
+    let student = students.find(s=>s.username===username && s.password===password);
+    if(student){ localStorage.setItem("currentUser", JSON.stringify({username,role})); hideAll(); document.getElementById("studentDashboard").classList.remove("hidden"); renderStudentProfile(student);}
+    else alert("Invalid student credentials!");
+  }
+}
+
+function logout(){ localStorage.removeItem("currentUser"); hideAll(); document.getElementById("roleSelectionPage").classList.remove("hidden"); }
+
+/* ===== STUDENT PROFILE ===== */
+function renderStudentProfile(student){
+  const section = document.getElementById("studentProfileSection");
+  if(student.profile){
+    let html = "<h3>Your Profile</h3><ul>";
+    Object.keys(student.profile).forEach(k=> html+=`<li><b>${k}:</b> ${student.profile[k]}</li>`);
+    html+="</ul>"; section.innerHTML = html;
+  } else {
+    section.innerHTML = `<h3>Create Profile</h3>
+    <form id="studentFormInner">
+      <input type="text" name="Name" placeholder="Name" required>
+      <input type="text" name="Roll No" placeholder="Roll No" required>
+      <input type="email" name="Email" placeholder="Email" required>
+      <input type="text" name="Course" placeholder="Course" required>
+      <input type="text" name="Year" placeholder="Year" required>
+      <input type="text" name="Department" placeholder="Department" required>
+      <input type="text" name="Phone" placeholder="Phone" required>
+      <input type="text" name="Address" placeholder="Address" required>
+      <input type="text" name="Grade" placeholder="Grade" required>
+      <input type="text" name="Remarks" placeholder="Remarks">
+      <button type="submit">Save Profile</button>
+    </form>`;
+    document.getElementById("studentFormInner").addEventListener("submit", function(e){
+      e.preventDefault(); const fd = new FormData(this); const data = {}; fd.forEach((v,k)=>data[k]=v);
+      let students = JSON.parse(localStorage.getItem("students")) || [];
+      let current = JSON.parse(localStorage.getItem("currentUser"));
+      let idx = students.findIndex(s=>s.username===current.username);
+      students[idx].profile = data; localStorage.setItem("students", JSON.stringify(students));
+      alert("Profile saved!"); renderStudentProfile(students[idx]);
+    });
+  }
+}
+
+/* ===== ADMIN FORM FUNCTIONS ===== */
+function addField(value="") {
+  const container = document.getElementById("dynamicFields");
+  const index = container.children.length + 1;
+
+  const fieldRow = document.createElement("div");
+  fieldRow.className = "field-row";
+
+  const input = document.createElement("input");
+  input.type = "text";
+  input.name = "Field" + index;
+  input.placeholder = "Enter Field " + index + " Name";
+  input.required = true;
+  if (value) input.value = value;
+
+  const delBtn = document.createElement("button");
+  delBtn.type = "button";
+  delBtn.innerText = "Delete";
+  delBtn.className = "delete-btn";
+  delBtn.onclick = () => fieldRow.remove();
+
+  fieldRow.appendChild(input);
+  fieldRow.appendChild(delBtn);
+  container.appendChild(fieldRow);
+}
+
+document.getElementById("adminForm").addEventListener("submit", function(e){
+  e.preventDefault(); const fd = new FormData(this); const ff = {};
+  fd.forEach((v,k)=>ff[k]=v); let forms = JSON.parse(localStorage.getItem("forms")) || [];
+  forms.push(ff); localStorage.setItem("forms", JSON.stringify(forms));
+  alert("Form saved!"); this.reset(); document.getElementById("dynamicFields").innerHTML = "";
+});
+
+function showCreateForm(){ hideAll(); document.getElementById("createFormPage").classList.remove("hidden"); }
+
+function showFormsPage(){
+  hideAll(); document.getElementById("formsPage").classList.remove("hidden");
+  let forms = JSON.parse(localStorage.getItem("forms")) || [];
+  const container = document.getElementById("createdForms"); container.innerHTML="";
+  if(forms.length===0){ container.innerHTML="<p>No forms yet.</p>"; return; }
+  forms.forEach((f, idx)=>{ container.innerHTML += `<div class="form-box"><h3>${f.FormTitle}</h3><p>${f.Description||""}</p>
+  <button onclick="editForm(${idx})">Edit</button></div>`; });
+}
+
+function editForm(index){
+  hideAll(); document.getElementById("createFormPage").classList.remove("hidden");
+  let forms = JSON.parse(localStorage.getItem("forms")) || []; let f = forms[index];
+  document.getElementById("adminForm").innerHTML = `
+    <input type="hidden" name="formIndex" value="${index}">
+    <input type="text" name="FormTitle" value="${f.FormTitle}" required>
+    <textarea name="Description">${f.Description||""}</textarea>
+    <div id="dynamicFields"></div>
+    <button type="button" onclick="addField()">Add Field</button>
+    <button type="submit">Save Changes</button>`;
+  const df = document.getElementById("dynamicFields");
+  Object.keys(f).forEach(k=>{ if(k.startsWith("Field")) df.innerHTML+=`<input type="text" name="${k}" value="${f[k]}" required>`; });
+  document.getElementById("adminForm").onsubmit = function(e){
+    e.preventDefault(); const fd = new FormData(this); const ff = {}; fd.forEach((v,k)=>ff[k]=v);
+    forms[index] = ff; localStorage.setItem("forms", JSON.stringify(forms)); alert("Form updated!"); showFormsPage();
+  };
+}
+
+/* ===== ANNOUNCEMENTS / FORM FILLING ===== */
+function showAnnouncements(){
+  hideAll(); document.getElementById("announcementsPage").classList.remove("hidden");
+  let forms = JSON.parse(localStorage.getItem("forms")) || [];
+  const container = document.getElementById("availableForms"); container.innerHTML="";
+  if(forms.length===0){ container.innerHTML="<p>No forms.</p>"; return; }
+  forms.forEach((f,idx)=>{ container.innerHTML += `<div class="form-box"><h3>${f.FormTitle}</h3><p>${f.Description||""}</p>
+  <button onclick="fillForm(${idx})">Fill Form</button></div>`; });
+}
+
+function fillForm(index){
+  let forms = JSON.parse(localStorage.getItem("forms")) || []; let f = forms[index];
+  let html = `<h3>${f.FormTitle}</h3><form id="studentFillForm">`;
+  Object.keys(f).forEach(k=>{ if(k.startsWith("Field")) html += `<label>${f[k]}</label><input type="text" name="${k}" required>`; });
+  html += `<button type="submit">Submit</button></form>`; document.getElementById("availableForms").innerHTML = html;
+  document.getElementById("studentFillForm").onsubmit = function(e){
+    e.preventDefault(); let fd = new FormData(this); let res = {}; fd.forEach((v,k)=>res[k]=v);
+    let submissions = JSON.parse(localStorage.getItem("submissions")) || [];
+    let current = JSON.parse(localStorage.getItem("currentUser")); submissions.push({formIndex:index, student:current.username, responses:res});
+    localStorage.setItem("submissions", JSON.stringify(submissions)); alert("Submitted!"); showAnnouncements();
+  };
+}
+
+/* ===== VIEW STUDENTS ===== */
+function showStudentRegistrations(){
+  hideAll(); document.getElementById("studentRegistrations").classList.remove("hidden");
+  let students = JSON.parse(localStorage.getItem("students")) || [];
+  document.getElementById("studentCount").innerText = "Total Students: " + students.length;
+  let list = "<ul>"; students.forEach((s,i)=>list += `<li><b>${s.name}</b> (${s.username}) <button onclick="viewProfile(${i})">View Profile</button></li>`); list += "</ul>";
+  document.getElementById("studentList").innerHTML = list; document.getElementById("studentProfileDetails").innerHTML = "";
+}
+
+function viewProfile(index){
+  let students = JSON.parse(localStorage.getItem("students")) || []; let s = students[index];
+  if(!s.profile){ document.getElementById("studentProfileDetails").innerHTML="<p>No profile yet.</p>"; return; }
+  let details = `<div class="details-box"><h3>${s.name} - Profile</h3><ul>`;
+  Object.entries(s.profile).forEach(([k,v])=> details += `<li>${k}: ${v}</li>`); details+="</ul></div>";
+  document.getElementById("studentProfileDetails").innerHTML = details;
+}
+
+/* ===== VIEW SUBMISSIONS ===== */
+function showSubmittedForms(){
+  hideAll(); document.getElementById("submittedFormsPage").classList.remove("hidden");
+  let submissions = JSON.parse(localStorage.getItem("submissions")) || [];
+  let forms = JSON.parse(localStorage.getItem("forms")) || [];
+  const container = document.getElementById("submittedForms"); container.innerHTML="";
+  if(submissions.length===0){ container.innerHTML="<p>No submissions.</p>"; return; }
+  submissions.forEach((s,idx)=>{ let f=forms[s.formIndex];
+    container.innerHTML += `<div class="form-box"><h3>${f.FormTitle} - ${s.student}</h3>
+    <button onclick="viewSubmission(${idx})">View Details</button></div>`; });
+  document.getElementById("submissionDetails").innerHTML="";
+}
+
+function viewSubmission(index){
+  let submissions = JSON.parse(localStorage.getItem("submissions")) || [];
+  let forms = JSON.parse(localStorage.getItem("forms")) || [];
+  let s = submissions[index], f = forms[s.formIndex]; let html = `<div class="details-box"><h3>${f.FormTitle} - ${s.student}</h3><ul>`;
+  Object.keys(s.responses).forEach(k=> html+=`<li>${f[k]}: ${s.responses[k]}</li>`); html+="</ul></div>";
+  document.getElementById("submissionDetails").innerHTML = html;
+}
+</script>
+
+</body>
+</html>
